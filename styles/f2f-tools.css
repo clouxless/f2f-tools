@@ -278,3 +278,4 @@ body.f2f-compact-menus #context-menu li.context-item {
 .f2f-ww-open { flex: 1 0 100%; }
 .f2f-ww-chat { flex: 0 0 auto; padding: 4px 6px 2px; }
 .f2f-ww-chat button { width: 100%; line-height: 24px; }
+.f2f-enc-import { flex: 1 0 100%; }

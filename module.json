@@ -31,6 +31,9 @@
       }
     ]
   },
+  "scripts": [
+    "scripts/vendor/jszip.min.js"
+  ],
   "esmodules": [
     "scripts/shrouds.js",
     "scripts/aegis.js",
@@ -46,6 +49,7 @@
     "scripts/theatre-cast.js",
     "scripts/tweaks.js",
     "scripts/whos-who.js",
+    "scripts/encounter-import.js",
     "pc-sheet/f2f-pc-sheet.js"
   ],
   "styles": [
