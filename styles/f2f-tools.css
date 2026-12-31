@@ -276,3 +276,5 @@ body.f2f-compact-menus #context-menu li.context-item {
 .f2f-ww .tree .tn { flex: 1; } .f2f-ww .tree select { width: 150px; flex: none; height: 22px; font-size: 11px; }
 .f2f-ww .tree input[type=color] { width: 26px; height: 20px; padding: 0; border: none; flex: none; }
 .f2f-ww-open { flex: 1 0 100%; }
+.f2f-ww-chat { flex: 0 0 auto; padding: 4px 6px 2px; }
+.f2f-ww-chat button { width: 100%; line-height: 24px; }

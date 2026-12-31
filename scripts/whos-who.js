@@ -147,28 +147,108 @@ export async function addActors(actors) {
   return out;
 }
 
+const normName = v => String(v ?? "").toLowerCase().replace(/^(lord|lady|professor|prof\.|sir|dame)\s+/, "").trim();
+/** The world actor that goes with an NPC name ("Lord X" matches "X", "Garmi" matches "Garmi, Owner of..."). */
+function matchActor(name) {
+  const want = normName(name);
+  if (!want) return null;
+  return game.actors?.find(a => normName(a.name) === want) ?? game.actors?.find(a => normName(a.name).startsWith(`${want},`)) ?? null;
+}
+
+/**
+ * Add NPCs, groups, tags and colours in one go. Used by the starter import and the Import Encounter Zip macro.
+ * data: { npcs: [{ name, actor?, actorId?, img?, short?, tagline?, quote?, about? | html?, tags?, main?, major?, hidden? }],
+ *         groups: [{ name, color?, icon?, motto?, about? | html?, members: [{ name, role? }], hidden? }],
+ *         tree: { tag: parentTag }, colors: { tag: "#hex" } }
+ * An NPC links to the actor named in `actor` (or with its own name); a linked actor supplies the portrait unless `img` is set.
+ * NPCs start hidden unless hidden is false; groups start revealed unless hidden is true.
+ * Entries whose name is already in the Who's Who are skipped, or updated in place with { replace: true } (party notes kept).
+ * Returns a record for undoEntries().
+ */
+export async function importEntries(data = {}, { replace = false, actorIds = {} } = {}) {
+  if (!game.user.isGM) throw new Error("Only the GM can import into the Who's Who.");
+  await ensureJournals();
+  const j = wwJournal();
+  const rec = { created: [], replaced: [], tree: {}, colors: {}, made: 0, updated: 0, skipped: 0 };
+  const pagesOf = kind => j.pages.contents.filter(p => pageFlags(p).kind === kind);
+  const npcId = new Map(pagesOf("npc").map(p => [p.name.toLowerCase(), p.id]));
+  const findNpc = name => npcId.get(String(name).toLowerCase()) ?? pagesOf("npc").find(p => normName(p.name) === normName(name))?.id;
+  const content = x => x.html ?? (x.about != null ? textContent(x.about) : undefined);
+
+  const upsert = async (kind, x, flags, create) => {
+    const old = pagesOf(kind).find(p => p.name.toLowerCase() === x.name.toLowerCase());
+    if (old && !replace) { rec.skipped++; return old; }
+    if (old) {
+      rec.replaced.push(old.toObject());
+      const ch = { [`flags.${MOD}.${FLAG}`]: flags };
+      if (content(x) !== undefined) ch["text.content"] = content(x);
+      if (x.hidden != null) ch["ownership.default"] = x.hidden ? NONE : OBSERVER;
+      await old.update(ch);
+      rec.updated++;
+      return old;
+    }
+    const p = await create();
+    rec.created.push(p.id); rec.made++;
+    return p;
+  };
+
+  for (const n of data.npcs ?? []) {
+    if (!n?.name) continue;
+    const actor = (n.actorId && game.actors?.get(n.actorId)) || (n.actor && actorIds[n.actor] && game.actors?.get(actorIds[n.actor])) || matchActor(n.actor || n.name);
+    const flags = { img: actor && !n.img ? "" : (n.img ?? ""), short: n.short ?? "", tagline: n.tagline ?? "", quote: n.quote ?? "",
+      tags: n.tags ?? [], main: n.main ?? null, major: !!n.major, actorId: actor?.id ?? "" };
+    const page = await upsert("npc", n, flags, () => createNPC({ ...n, ...flags, content: content(n) }));
+    npcId.set(n.name.toLowerCase(), page.id);
+  }
+  for (const g of data.groups ?? []) {
+    if (!g?.name) continue;
+    const members = (g.members ?? []).map(m => ({ id: m.id ?? findNpc(m.name), role: m.role ?? "" })).filter(m => m.id);
+    const icon = g.icon && ICONS[g.icon] ? `svg:${g.icon}` : (g.icon ?? "");
+    const flags = { icon, color: g.color ?? "#5c5548", motto: g.motto ?? "", members };
+    await upsert("group", g, flags, () => createGroup({ ...g, ...flags, content: content(g) }));
+  }
+  // Tags: add parents and colours, remembering what they were so undo can put them back.
+  const tree = setting("wwTree") ?? {}, colors = setting("wwTagColors") ?? {};
+  for (const [t, parent] of Object.entries(data.tree ?? {})) if (tree[t] !== parent) { rec.tree[t] = tree[t] ?? null; tree[t] = parent; }
+  for (const [t, c] of Object.entries(data.colors ?? {})) if (colors[t] !== c) { rec.colors[t] = colors[t] ?? null; colors[t] = c; }
+  if (Object.keys(rec.tree).length) await game.settings.set(MOD, "wwTree", tree);
+  if (Object.keys(rec.colors).length) await game.settings.set(MOD, "wwTagColors", colors);
+  return rec;
+}
+
+/** Reverse an importEntries() record: delete what it made, put back what it replaced, restore tag parents and colours. */
+export async function undoEntries(rec) {
+  const j = wwJournal();
+  if (!j || !rec) return 0;
+  let n = 0;
+  for (const id of rec.created ?? []) { const p = j.pages.get(id); if (p) { await p.delete(); n++; } }
+  for (const old of rec.replaced ?? []) {
+    const p = j.pages.get(old._id);
+    if (p) await p.update({ name: old.name, "text.content": old.text?.content ?? "", "ownership.default": old.ownership?.default ?? NONE, [`flags.${MOD}.${FLAG}`]: old.flags?.[MOD]?.[FLAG] ?? {} });
+    else await j.createEmbeddedDocuments("JournalEntryPage", [old], { keepId: true });
+    n++;
+  }
+  const restore = async (key, saved) => {
+    if (!Object.keys(saved ?? {}).length) return;
+    const cur = setting(key) ?? {};
+    for (const [t, v] of Object.entries(saved)) { if (v == null) delete cur[t]; else cur[t] = v; }
+    await game.settings.set(MOD, key, cur);
+  };
+  await restore("wwTree", rec.tree);
+  await restore("wwTagColors", rec.colors);
+  return n;
+}
+
+/** Image paths the Who's Who uses (so the encounter macro's undo doesn't blank them). */
+export const imagesInUse = () => (wwJournal()?.pages.contents ?? []).flatMap(p => [pageFlags(p).img, pageFlags(p).icon]).filter(Boolean);
+
 /** One-time import of the NPCs drafted with Cloux (data/whos-who-starter.json). */
 export async function importStarter() {
   const res = await fetch(`modules/${MOD}/data/whos-who-starter.json`);
   const data = await res.json();
-  const byName = new Map(readAll().npcs.map(n => [n.name.toLowerCase(), n]));
-  const ids = {};
-  for (const n of data.npcs) {
-    const exists = byName.get(n.name.toLowerCase());
-    if (exists) { ids[n.key] = exists.id; continue; }
-    const norm = v => String(v).toLowerCase().replace(/^(lord|professor|prof\.)\s+/, "").trim();
-    const want = norm(n.name);
-    const actor = game.actors?.find(a => norm(a.name) === want) ?? game.actors?.find(a => norm(a.name).startsWith(`${want},`));
-    // A linked actor supplies the portrait (and follows later art changes); the path in the file is the fallback.
-    const page = await createNPC({ ...n, actorId: actor?.id ?? "", img: actor ? "" : n.img });
-    ids[n.key] = page.id;
-  }
-  const haveGroups = new Set(readAll().groups.map(g => g.name.toLowerCase()));
-  for (const g of data.groups) {
-    if (haveGroups.has(g.name.toLowerCase())) continue;
-    await createGroup({ ...g, members: g.members.filter(m => ids[m.key]).map(m => ({ id: ids[m.key], role: m.role })) });
-  }
-  ui.notifications.info(`Who's Who: imported ${data.npcs.length} NPCs and ${data.groups.length} groups. New NPCs start hidden unless they were already known.`);
+  const nameOf = Object.fromEntries(data.npcs.map(n => [n.key, n.name]));
+  const rec = await importEntries({ npcs: data.npcs, groups: data.groups.map(g => ({ ...g, members: g.members.map(m => ({ name: nameOf[m.key], role: m.role })) })) });
+  ui.notifications.info(`Who's Who: imported ${rec.made} NPCs and groups${rec.skipped ? ` (${rec.skipped} already there)` : ""}. NPCs the party hasn't met start hidden.`);
 }
 
 async function addNote(pageId, text, user = game.user) {
@@ -783,6 +863,17 @@ Hooks.on("getSceneControlButtons", controls => {
   if (notes && !notes.tools.some(t => t.name === "f2f-whos-who")) notes.tools.push({ name: "f2f-whos-who", title: "Who's Who", icon: "fas fa-address-book", button: true, onClick: () => openWhosWho() });
 });
 
+// A button at the top of the Chat tab, where players spend most of their time.
+Hooks.on("renderChatLog", (log, html) => {
+  const el = html[0] ?? html;
+  if (log.popOut || el.querySelector(".f2f-ww-chat")) return;
+  const bar = document.createElement("div");
+  bar.className = "f2f-ww-chat";
+  bar.innerHTML = '<button type="button"><i class="fas fa-address-book"></i> Who\'s Who</button>';
+  bar.querySelector("button").addEventListener("click", () => openWhosWho());
+  el.prepend(bar);
+});
+
 Hooks.on("renderJournalDirectory", (dir, html) => {
   const el = html[0] ?? html;
   if (el.querySelector(".f2f-ww-open")) return;
@@ -814,5 +905,5 @@ Hooks.once("ready", async () => {
   });
   const mod = game.modules.get(MOD);
   mod.api ??= {};
-  mod.api.whosWho = { open: openWhosWho, get app() { return app; }, WhosWho, readAll, createNPC, createGroup, addActors, importStarter, parseQuery, makeTree, ICONS };
+  mod.api.whosWho = { open: openWhosWho, get app() { return app; }, WhosWho, readAll, createNPC, createGroup, addActors, importStarter, importEntries, undoEntries, imagesInUse, matchActor, parseQuery, makeTree, ICONS };
 });

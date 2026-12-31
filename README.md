@@ -94,8 +94,8 @@ Theatre empties its tray every time Foundry loads. Since v1.16 your tray is reme
 
 The window follows the tray, so changes made in either place show in both. Tested in Chromium against Theatre's real styles with a stand-in for Theatre itself, including a reload (23/23). Not tested in a live Foundry.
 
-## Who's Who (v1.17)
-A gallery of the NPCs your party has met, for players and GM. Open it with the **Who's Who** button at the top of the Journal tab, the address-book tool in the Journal Notes controls on the left, or a key you set for "Open Who's Who" in Configure Controls (none by default).
+## Who's Who (v1.17, v1.18)
+A gallery of the NPCs your party has met, for players and GM. Open it with the **Who's Who** button at the top of the Chat tab (v1.18) or the Journal tab, the address-book tool in the Journal Notes controls on the left, or a key you set for "Open Who's Who" in Configure Controls (none by default).
 
 **What everyone sees**
 - Faces in sections, nested along a tag tree: Windylyne › The Rock › College › Faculty, and so on. A section with one sub-section merges into it ("Darktown › The Telmeret"). Click a heading to fold it; folds are remembered per player. Major NPCs have a gold frame.
@@ -109,13 +109,14 @@ A gallery of the NPCs your party has met, for players and GM. Open it with the *
 - On a card: **Reveal to players** / **Hide from players**, **Show card to everyone** (reveals it and opens it on every player's screen), **Edit** (name, short name, portrait, tagline, quote, tags, the two main tags, major), **Open journal page** to edit the description, and a private GM notes box.
 - On a group: colour, an icon (12 drawn icons, an image of your own, or a mosaic of member faces), a motto, members in order with their roles. Drag a face from the gallery onto the group form to add them. Hidden members show only to you.
 - **Edit sections**: sections are saved searches, in order, with "Everyone else" at the end. A single-tag section can split 1 to 3 levels deep along the tag tree. Below that is the tag tree itself (set each tag's parent) and the tag colours used for the bar under each face.
+- **From an encounter zip** (v1.18): the Import Encounter Zip macro (v6) adds any Who's Who NPCs, groups, tag parents and colours in the zip, linked to the actors it just made. New NPCs start hidden. Its "Undo an import..." removes them again. Other macros can do the same with `api.whosWho.importEntries(data, { replace })` and `undoEntries(record)`.
 - **Import the starter NPCs** appears while the gallery is empty. It adds the 30 NPCs and 3 groups we drafted, from player-visible journals only, and links each to the actor of the same name. The 8 not yet met (Unzen, Teleben and the Spaedell members other than Adorellen) start hidden. The Spaedell has no description yet, and no NPC has a quote yet: add those with Edit.
 
 **Where it's stored.** Everything is ordinary journal data, so nothing is lost if the module is turned off. The "Who's Who" journal holds one page per NPC and per group (the page text is the description; the rest is in page flags). A hidden NPC is a page players can't observe. GM notes live in a separate GM-only journal, "Who's Who (GM notes)". Sections, the tag tree and colours are world settings. `game.modules.get("f2f-tools").api.whosWho` has `open`, `createNPC`, `createGroup`, `addActors` and `readAll` for macros.
 
 Note: hidden pages and GM notes have the same protection as your other hidden journals. I couldn't confirm whether Foundry keeps the data of a journal off a player's computer when they can't open it, so a player poking in the browser console might be able to read them. Don't put anything there you'd be upset to see leak.
 
-**Testing.** Tested in Chromium against a Foundry v11 stand-in (41 checks: search, the tag tree and nesting, starter import, cards, editing, groups, sections, hide and reveal, show to everyone, notes from a player through the GM, and journal secrets hidden from players). Not tested in a live Foundry.
+**Testing.** Tested in Chromium against a Foundry v11 stand-in (51 checks: search, the tag tree and nesting, starter import, cards, editing, groups, sections, hide and reveal, show to everyone, notes from a player through the GM, journal secrets hidden from players, the Chat tab button, and importing, replacing and undoing entries), plus 6 checks running the real encounter macro v6 on a test zip. Not tested in a live Foundry.
 
 ## Mark dead hotkey (v1.7)
 GM only. Hover a token and press **K** (or select several and press K).
