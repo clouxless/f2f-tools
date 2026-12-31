@@ -1,0 +1,561 @@
+{
+ "npcs": [
+  {
+   "key": "adorellen",
+   "name": "Adorellen Heinor",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Adorellen%20Heinor.png",
+   "tagline": "Bladesinging professor",
+   "quote": "",
+   "about": "Teaches bladesinging. During the treaty trial he brought in his friend Igurg Borkekk to cover his classes.",
+   "tags": [
+    "Faculty",
+    "Bladesinging",
+    "The Spaedell"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "igurg",
+   "name": "Igurg Borkekk",
+   "short": "",
+   "img": "",
+   "tagline": "Orc master who covered bladesinging; now a Geller",
+   "quote": "",
+   "about": "One of the only orcs to study at Windylyne in fifty years. Covered Adorellen's bladesinging classes for a month, and now works as a Geller for the university. Theridan is one of the few students he warmed to.",
+   "tags": [
+    "Faculty",
+    "Geller",
+    "Orc",
+    "Bladesinging"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "orbellia",
+   "name": "Professor Orbellia Scinson",
+   "short": "Orbellia Scinson",
+   "img": "1A2-fire2fire/NPCArt/Orbellia%20Scinson.png",
+   "tagline": "Teaches Modern Combat Magic",
+   "quote": "",
+   "about": "Taught Ven and Vokun's first-year class, Introduction to Modern Combat Magic.",
+   "tags": [
+    "Faculty",
+    "Combat magic"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "randarzec",
+   "name": "Professor Randarzec Digaduva",
+   "short": "Randarzec Digaduva",
+   "img": "1A2-fire2fire/NPCArt/Randarzec%20Digaduva.png",
+   "tagline": "Teaches Ancient Arkhosia",
+   "quote": "",
+   "about": "Taught Frederick's first-year history class on Ancient Arkhosia.",
+   "tags": [
+    "Faculty",
+    "History"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "eric",
+   "name": "Lord Eric Johnson",
+   "short": "Eric Johnson",
+   "img": "1A2-fire2fire/PriceofBeauty/Faculty/11%20Eric%20Johnson.png",
+   "tagline": "Department Lord of Higher Artistries",
+   "quote": "",
+   "about": "Heads the Department of Higher Artistries: music, paint and performance.",
+   "tags": [
+    "Higher Artistries",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "carelagen",
+   "name": "Lord Carelagen Ostrahnde",
+   "short": "Carelagen Ostrahnde",
+   "img": "1A2-fire2fire/ResolveArt/Carelaghen.png",
+   "tagline": "Department Lord of Religious Studies",
+   "quote": "",
+   "about": "Heads the Department of Religious Studies.",
+   "tags": [
+    "Religious Studies",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "nelston",
+   "name": "Nelston Sise",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/The%20Girlies/Nelstone.jpg",
+   "tagline": "Fishery artificer who finds buyers for magic items",
+   "quote": "",
+   "about": "A halfling from a Cu Uladh noble house who handles the Fishery's exports and high-profile buyers. Sweet on the outside, ruthless in business. Rumor says she can arrange \"invisible\" deals that skip Committee fees.",
+   "tags": [
+    "The Fishery",
+    "Artificer",
+    "Halfling",
+    "Cu Uladh",
+    "Merchant"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "mina",
+   "name": "Mina Devi",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/The%20Girlies/Mina%20Devi.png",
+   "tagline": "Runs the Fishery's magic item trade",
+   "quote": "",
+   "about": "Manages the trade of magic items through the Everlight, with Nelston Sise as her assistant.",
+   "tags": [
+    "The Fishery",
+    "Merchant",
+    "Everlight"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "ummin",
+   "name": "Professor Balmond Ummin",
+   "short": "Balmond Ummin",
+   "img": "1A2-fire2fire/PriceofBeauty/TheFishery/The%20Fishery/Ummin.png",
+   "tagline": "Professor who co-runs the Fishery's trade",
+   "quote": "",
+   "about": "Manages the Fishery's magic item trade alongside Mina Devi.",
+   "tags": [
+    "The Fishery",
+    "Faculty",
+    "Everlight"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "lilian",
+   "name": "Lilian Devaulteuhr",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/The%20Girlies/Lilian%20Devaulter.png",
+   "tagline": "Student Council",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "Student Council"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "nuerhen",
+   "name": "Nuerhen-Veoth Lahpezdeld",
+   "short": "Nuerhen-Veoth",
+   "img": "1A2-fire2fire/NPCArt/Nuerhen-Veoth%20Lahpezdeld.png",
+   "tagline": "Disciplinary Committee",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "Disciplinary Committee"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "unzen",
+   "name": "Unzen Icefallow",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Unzen%20Icefallow.png",
+   "tagline": "Disciplinary Committee",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "Disciplinary Committee"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "teleben",
+   "name": "Lord Teleben Uidih",
+   "short": "Teleben Uidih",
+   "img": "1A2-fire2fire/PriceofBeauty/Faculty/4%20Teleben.jpg",
+   "tagline": "Of House Uidih, seated at Windylyne Keep",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "House Uidih",
+    "Noble"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "allig",
+   "name": "Allig Caidh",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Allig%20Caidh.png",
+   "tagline": "Kind leader of the Telmeret; bailed Frederick out",
+   "quote": "",
+   "about": "A soft-spoken wood elf from Darktown who leads the Telmeret, Windylyne's spirit-worshipping enclave. His money never lasts, thanks to the Telmeret's charity. He talked Frederick out of trouble with two Darktown gangs, in return for help planning the festival.",
+   "tags": [
+    "The Telmeret",
+    "Wood elf",
+    "Spirit worship",
+    "Festival"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "liosa",
+   "name": "Liosa Iorharch",
+   "short": "",
+   "img": "1A2-fire2fire/ResolveArt/lIOSA.jpg",
+   "tagline": "Detective hunting the Shore burglars; Vokun's rival",
+   "quote": "",
+   "about": "A veteran of the Fey Conquests turned detective. Leads the private taskforce the Docking Guild, the Acquisitions Committee and the trading companies hired to stop the burglaries on the Shore.",
+   "tags": [
+    "Dock taskforce",
+    "Detective",
+    "Veteran"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "jum",
+   "name": "Jum Keiy",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/The%20Girlies/Jum%20Kaiy.jpg",
+   "tagline": "Shadow-born con man; Vokun's best friend",
+   "quote": "",
+   "about": "Passes for a wealthy, mysterious foreigner. Actually a con man from the Shadow, who met Vokun when they both tried to scam each other.",
+   "tags": [
+    "The Shadow",
+    "Con artist"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "gennifer",
+   "name": "Gennifer Goodless",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/Faculty/15%20Gennifer.jpg",
+   "tagline": "Frederick's betrothed",
+   "quote": "",
+   "about": "Frederick Drogo's betrothed.",
+   "tags": [
+    "Windylyne City",
+    "Family",
+    "Betrothed"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "dzoth",
+   "name": "Dzoth",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/AP%20Dzoth.jpg",
+   "tagline": "Ven's silent manservant; Treasurer of Riverkeep",
+   "quote": "",
+   "about": "An Anbaran man of very few words who keeps Riverkeep's books and coffers secure. Keeps a modest house in the Sun Ring, but spends more time at Riverkeep now that Ven has settled in.",
+   "tags": [
+    "Riverkeep",
+    "Treasurer",
+    "Anbaran",
+    "Servant"
+   ],
+   "major": true,
+   "hidden": false
+  },
+  {
+   "key": "garmi",
+   "name": "Garmi",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/Garmi%2C%20Owner%20of%20the%20Spirit%20Beach.jpg",
+   "tagline": "Owner of the Spirit Beach",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spirit Beach",
+    "Business owner"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "naajkin",
+   "name": "Lord Aabadeem Naajkin",
+   "short": "Aabadeem Naajkin",
+   "img": "1A2-fire2fire/ResolveArt/Naajkin.png",
+   "tagline": "Department Lord of Traditional Wizardry",
+   "quote": "",
+   "about": "Heads the Department of Traditional Wizardry: energy, modification, irregular studies, lore and motion.",
+   "tags": [
+    "Traditional Wizardry",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "zelliein",
+   "name": "Lord Zelliein Foudtwa",
+   "short": "Zelliein Foudtwa",
+   "img": "",
+   "tagline": "Department Lord of Practical Wizardry",
+   "quote": "",
+   "about": "Heads the Department of Practical Wizardry, home of the battle magic schools.",
+   "tags": [
+    "Practical Wizardry",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "ouhith",
+   "name": "Lord Ouhith Unvamarim",
+   "short": "Ouhith Unvamarim",
+   "img": "",
+   "tagline": "Department Lord of Experimental Wizardry",
+   "quote": "",
+   "about": "Heads the Department of Experimental Wizardry: theoretical magic, engineering and spellcraft.",
+   "tags": [
+    "Experimental Wizardry",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "galder",
+   "name": "Lord Galder Scaloman",
+   "short": "Galder Scaloman",
+   "img": "",
+   "tagline": "Department Lord of General Education",
+   "quote": "",
+   "about": "Heads the Department of General Education: language, history and world studies.",
+   "tags": [
+    "General Education",
+    "Department Lord",
+    "Faculty"
+   ],
+   "major": false,
+   "hidden": false
+  },
+  {
+   "key": "beimun",
+   "name": "Beimun Maher",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Beimun%20Maher.jpg",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "ahran",
+   "name": "Ahran Varellia",
+   "short": "",
+   "img": "1A2-fire2fire/AMatterOfResolve/AP%20Ahran.jpg",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "rotlin",
+   "name": "Eric Rotlin",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Eric%20Rotlin.png",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "imnora",
+   "name": "Imnora",
+   "short": "",
+   "img": "1A2-fire2fire/NPCArt/Imnora.jpg",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "ibarin",
+   "name": "Ibarin",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/Faculty/Ibarin.png",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "ennub",
+   "name": "Ennub Smarhoff",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/The%20Girlies/Ennub%20Smarhoff.jpg",
+   "tagline": "",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spaedell"
+   ],
+   "major": false,
+   "hidden": true
+  },
+  {
+   "key": "gaargak",
+   "name": "Gaargak",
+   "short": "",
+   "img": "1A2-fire2fire/PriceofBeauty/The%20Beach%20Episode/Gaargak.jpg",
+   "tagline": "The Spirit Beach's cook",
+   "quote": "",
+   "about": "",
+   "tags": [
+    "The Spirit Beach",
+    "Cook"
+   ],
+   "major": false,
+   "hidden": false
+  }
+ ],
+ "groups": [
+  {
+   "key": "lords",
+   "name": "The Department Lords",
+   "color": "#6e4a8e",
+   "icon": "svg:tower",
+   "motto": "",
+   "about": "The heads of the six departments of the College of Windylyne.",
+   "members": [
+    {
+     "key": "naajkin",
+     "role": "Traditional Wizardry"
+    },
+    {
+     "key": "carelagen",
+     "role": "Religious Studies"
+    },
+    {
+     "key": "zelliein",
+     "role": "Practical Wizardry"
+    },
+    {
+     "key": "ouhith",
+     "role": "Experimental Wizardry"
+    },
+    {
+     "key": "eric",
+     "role": "Higher Artistries"
+    },
+    {
+     "key": "galder",
+     "role": "General Education"
+    }
+   ]
+  },
+  {
+   "key": "fishery",
+   "name": "The Fishery",
+   "color": "#2e6f95",
+   "icon": "svg:fish",
+   "motto": "",
+   "about": "The student artificers who run Windylyne's magic item trade through the Everlight.",
+   "members": [
+    {
+     "key": "mina",
+     "role": "Manages the trade"
+    },
+    {
+     "key": "ummin",
+     "role": "Manages the trade"
+    },
+    {
+     "key": "nelston",
+     "role": "Exports and high-profile buyers"
+    }
+   ]
+  },
+  {
+   "key": "spaedell",
+   "name": "The Spaedell Program",
+   "color": "#3d5a80",
+   "icon": "",
+   "motto": "",
+   "about": "",
+   "members": [
+    {
+     "key": "adorellen",
+     "role": "Spoke for the Spaedell at the hearing"
+    },
+    {
+     "key": "beimun",
+     "role": ""
+    },
+    {
+     "key": "ahran",
+     "role": ""
+    },
+    {
+     "key": "rotlin",
+     "role": ""
+    },
+    {
+     "key": "imnora",
+     "role": ""
+    },
+    {
+     "key": "ibarin",
+     "role": ""
+    },
+    {
+     "key": "ennub",
+     "role": ""
+    }
+   ]
+  }
+ ]
+}
