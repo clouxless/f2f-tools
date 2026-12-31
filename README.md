@@ -133,6 +133,18 @@ It uploads the art and tokens and creates the actors. If the zip has them, it al
 
 **Testing.** Tested in Chromium against a Foundry v11 stand-in: 8 checks covering the button, the import window, an import with Who's Who entries, undo, and no button for players. Not tested in a live Foundry. The macro version this came from worked in Cloux's Foundry.
 
+## New portraits for existing actors (v1.19)
+Import Encounter Zip can also swap in new portrait art for actors you already have, for example the full art behind a token. When the zip has portraits, the import window lists them with thumbnails and the actors each one will go to. Untick any you don't want, then click Import.
+- Each picture becomes the portrait of every actor whose portrait is still the old token image. Actors whose portrait you've changed since are skipped and shown as skipped.
+- Tokens aren't changed, on the actor or on any scene.
+- Who's Who NPCs showing the old image get the new picture too. Theatre Inserts and the Who's Who already follow the actor's portrait.
+- Only the pictures you leave ticked are uploaded.
+- **Undo an import...** puts the old portraits back, but only where the new art is still in place.
+
+For Claude: put `"portraits": [{ "label", "art": "<file in the zip>", "oldImages": ["<token paths, as stored or URL-decoded>"], "actorIds": [...] }]` in `encounter.json`. A zip can hold only portraits.
+
+**Testing.** Tested in Chromium against a Foundry v11 stand-in: 14 checks with Cloux's 22 real portraits and actor paths, covering the list, a hand-changed portrait being skipped, unticking, tokens staying put, the Who's Who picture, only ticked files being uploaded, and undo. The 8 encounter import checks still pass. Not tested in a live Foundry.
+
 ## Mark dead hotkey (v1.7)
 GM only. Hover a token and press **K** (or select several and press K).
 - Monsters drop to 0 HP, so Drac's dead icon, Minion Groups (the tracker entry moves to a living minion), and the shroud and aegis clean-up all run as they do when you damage it to 0. The dead icon and defeated mark are also set directly, in case nothing else does.
