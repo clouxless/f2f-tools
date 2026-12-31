@@ -5,7 +5,8 @@
  *
  * Imports a zip Claude builds (tools/build_encounter.py in the encounter kit): uploads the art and tokens,
  * creates the actors, any handouts as journal entries, a battle map scene with the monsters placed, and
- * Who's Who NPCs and groups. "Undo an import..." reverses one (the same import log the macro kept, so
+ * Who's Who NPCs and groups. A `portraits` section swaps in new portrait art on actors that already exist
+ * (only where the portrait is still the old token image; tokens are kept). "Undo an import..." reverses one (the same import log the macro kept, so
  * imports made with the macro can be undone here too). Macros can't delete files, so undo overwrites each
  * image it uploaded with a 1-pixel blank and lists the paths in a GM-only "Trash" journal entry.
  */
@@ -16,6 +17,24 @@ const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "i
 const ext = n => n.split(".").pop().toLowerCase();
 const ART_ROOT = "1A2-fire2fire/Encounters";
 const LOG_FLAG = "f2fEncounterImports";   // import records, kept on the GM's user (newest last, max 20)
+const norm = p => { try { return decodeURIComponent(p ?? ""); } catch (e) { return p ?? ""; } };
+const wwPages = () => game.journal?.find(j => j.getFlag("f2f-tools", "whoswho") === "main")?.pages.contents ?? [];
+
+/**
+ * Portraits for actors that already exist: enc.portraits = [{ label, art, oldImages: [paths], actorIds? }].
+ * For each entry, the actors whose portrait is still one of oldImages (paths compared URL-decoded), and the
+ * Who's Who NPCs whose own portrait is one of them. Actors in actorIds whose portrait was changed since are listed as skipped.
+ */
+function portraitPlan(enc, files) {
+  return (enc.portraits ?? []).map((p, i) => {
+    const old = new Set((p.oldImages ?? []).map(norm));
+    const actors = game.actors.filter(a => old.has(norm(a.img)));
+    const changed = (p.actorIds ?? []).map(id => game.actors.get(id)).filter(a => a && !old.has(norm(a.img)));
+    const pages = wwPages().filter(pg => old.has(norm(pg.flags?.["f2f-tools"]?.ww?.img)));
+    return { i, p, actors, changed, pages, missing: !files[p.art] };
+  });
+}
+
 const getLog = () => foundry.utils.deepClone(game.user.getFlag("world", LOG_FLAG) ?? []);
 const setLog = log => game.user.setFlag("world", LOG_FLAG, log.slice(-20));
 
@@ -51,15 +70,17 @@ function folderOptions(type) {
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
-async function importEncounter({ files, enc }, { folderName, parentId, artFolder, replace, makeScene, sceneName, sceneFolderId, viewScene, addWhosWho }) {
+async function importEncounter({ files, enc }, { folderName, parentId, artFolder, replace, makeScene, sceneName, sceneFolderId, viewScene, addWhosWho, portraitPicks }) {
   artFolder = artFolder.replace(/^\/+|\/+$/g, "");
 
   // 1. upload art
   step("creating the art folder");
   await ensureDir(artFolder);
   const uploaded = {};
+  const plan = portraitPlan(enc, files);
+  const skipArt = new Set(plan.filter(r => !portraitPicks?.has(r.i) || !(r.actors.length || r.pages.length)).map(r => r.p.art));
   for (const [name, file] of Object.entries(files)) {
-    if (!MIME[ext(name)]) continue;
+    if (!MIME[ext(name)] || skipArt.has(name)) continue;
     STAGE = `uploading ${name} (${Math.round(file.size / 1024)} KB)`;
     const res = await FilePicker.upload("data", artFolder, file, {}, { notify: false });
     if (res === false || res?.status === "error") throw new Error(`The server refused ${name}${res?.message ? ": " + res.message : ""}`);
@@ -68,7 +89,31 @@ async function importEncounter({ files, enc }, { folderName, parentId, artFolder
   const fix = p => (p && p.startsWith("art/") && uploaded[p.slice(4)]) ? uploaded[p.slice(4)] : p;
 
   const rec = { id: foundry.utils.randomID(), name: folderName, time: Date.now(), artFolder, files: Object.values(uploaded),
-                actors: [], replaced: [], actorFolder: null, journals: [], journalFolder: null, scene: null, whosWho: null };
+                actors: [], replaced: [], actorFolder: null, journals: [], journalFolder: null, scene: null, whosWho: null, portraits: [] };
+
+  // 1b. new portraits on existing actors (and Who's Who NPCs showing the old image); tokens stay as they are
+  let portraitMsg = "";
+  if (plan.length) {
+    step("updating portraits");
+    let pa = 0, pw = 0;
+    for (const row of plan) {
+      const path = uploaded[row.p.art];
+      if (!path || !portraitPicks?.has(row.i)) continue;
+      for (const a of row.actors) {
+        STAGE = `updating the portrait of ${a.name}`;
+        const oldImg = a.img;
+        // pass the current token image too, so Foundry doesn't move the token along with the portrait
+        await a.update({ img: path, "prototypeToken.texture.src": a.prototypeToken.texture.src });
+        rec.portraits.push({ actorId: a.id, oldImg, newImg: path }); pa++;
+      }
+      for (const pg of row.pages) {
+        const oldImg = pg.flags["f2f-tools"].ww.img;
+        await pg.update({ "flags.f2f-tools.ww.img": path });
+        rec.portraits.push({ journalId: pg.parent.id, pageId: pg.id, oldImg, newImg: path }); pw++;
+      }
+    }
+    portraitMsg = ` ${pa} portrait${pa === 1 ? "" : "s"} updated (tokens unchanged)${pw ? `, ${pw} Who's Who picture${pw === 1 ? "" : "s"}` : ""}.`;
+  }
 
   // 2. the encounter's Actors folder, inside the chosen parent (or top level); none if the zip has no actors
   let folder = game.folders.find(f => f.type === "Actor" && f.name === folderName && (f.folder?.id ?? "") === parentId);
@@ -157,7 +202,7 @@ async function importEncounter({ files, enc }, { folderName, parentId, artFolder
   }
   await setLog([...getLog(), rec]);
   if (createdScene && viewScene) await createdScene.view();   // only you go there; players stay where they are
-  ui.notifications.info(`${folderName}: ${made} actors created (${replaced} replaced, ${skipped} skipped), ${Object.keys(uploaded).length} images uploaded to ${artFolder}.${journalMsg}${sceneMsg}${wwMsg}`, { permanent: !!wwMsg });
+  ui.notifications.info(`${folderName}: ${made} actors created (${replaced} replaced, ${skipped} skipped), ${Object.keys(uploaded).length} images uploaded to ${artFolder}.${portraitMsg}${journalMsg}${sceneMsg}${wwMsg}`, { permanent: !!wwMsg });
 }
 
 // a 1x1 transparent image of the same type, to overwrite an uploaded file in place
@@ -204,6 +249,16 @@ async function undoImport(recId) {
     if (api?.undoEntries) n += await api.undoEntries(rec.whosWho);
     else ui.notifications.warn("Table Tools isn't active, so the Who's Who entries from this import were left in place.");
   }
+  let portraitsBack = 0;
+  for (const c of [...(rec.portraits ?? [])].reverse()) {   // portraits: only where the imported art is still in place
+    if (c.actorId) {
+      const a = game.actors.get(c.actorId);
+      if (a && norm(a.img) === norm(c.newImg)) { await a.update({ img: c.oldImg, "prototypeToken.texture.src": a.prototypeToken.texture.src }); portraitsBack++; }
+    } else {
+      const pg = game.journal.get(c.journalId)?.pages.get(c.pageId);
+      if (pg && norm(pg.flags?.["f2f-tools"]?.ww?.img) === norm(c.newImg)) { await pg.update({ "flags.f2f-tools.ww.img": c.oldImg }); portraitsBack++; }
+    }
+  }
   for (const id of rec.actors) await del(game.actors.get(id));
   for (const id of rec.journals) await del(game.journal.get(id));
   if (rec.scene) await del(game.scenes.get(rec.scene));
@@ -219,18 +274,18 @@ async function undoImport(recId) {
   }
   const t = await trashFiles(rec);
   await setLog(log.filter(r => r.id !== recId));
-  ui.notifications.info(`Undid "${rec.name}": ${n} documents removed${restored ? `, ${restored} restored` : ""}. `
+  ui.notifications.info(`Undid "${rec.name}": ${n} documents removed${restored ? `, ${restored} restored` : ""}${portraitsBack ? `, ${portraitsBack} portraits put back` : ""}. `
     + `${t.blanked} images blanked and listed in the "Trash" journal${t.kept ? `; ${t.kept} kept because something else still uses them` : ""}.`);
 }
 
 function undoDialog() {
   const log = getLog().reverse();
   if (!log.length) return ui.notifications.info("No encounter imports to undo.");
-  const row = r => `<option value="${r.id}">${esc(r.name)} (${new Date(r.time).toLocaleString()}): ${r.actors.length} actors${r.scene ? ", scene" : ""}${r.journals.length ? `, ${r.journals.length} handouts` : ""}${r.whosWho ? `, ${r.whosWho.made} Who's Who entries` : ""}</option>`;
+  const row = r => `<option value="${r.id}">${esc(r.name)} (${new Date(r.time).toLocaleString()}): ${r.actors.length} actors${r.scene ? ", scene" : ""}${r.journals.length ? `, ${r.journals.length} handouts` : ""}${r.whosWho ? `, ${r.whosWho.made} Who's Who entries` : ""}${r.portraits?.length ? `, ${r.portraits.length} portraits` : ""}</option>`;
   new Dialog({
     title: "Undo an Encounter Import",
     content: `<form><div class="form-group"><label>Import</label><select name="rec">${log.map(row).join("")}</select></div>
-      <p class="notes">Deletes the actors, scene, handouts and Who's Who entries that import created, puts back anything it replaced, and removes folders it made if they're empty. Its images are overwritten with blanks and listed in the "Trash" journal entry for you to delete by hand.</p></form>`,
+      <p class="notes">Deletes the actors, scene, handouts and Who's Who entries that import created, puts back anything it replaced and any portraits it changed, and removes folders it made if they're empty. Its images are overwritten with blanks and listed in the "Trash" journal entry for you to delete by hand.</p></form>`,
     buttons: {
       undo: { label: "Undo", callback: async html => {
         try { await undoImport(html.find('[name="rec"]').val()); }
@@ -249,6 +304,7 @@ const opts = type => folderOptions(type).map(o => `<option value="${o.id}">${esc
 export function openEncounterImport() {
 if (!game.user.isGM) return ui.notifications.warn("Only the GM can import encounters.");
 let loaded = null;   // { files, enc } once a zip is picked
+let plan = [];
 new Dialog({
   title: "Import Encounter Zip",
   content: `<form>
@@ -267,6 +323,10 @@ new Dialog({
       <div class="form-group"><label>Put it inside</label>
         <select name="sceneFolderId"><option value="">(top level of the Scenes tab)</option>${opts("Scene")}</select></div>
       <div class="form-group"><label>Take me to the scene after import (players stay put)</label><input type="checkbox" name="viewScene" checked></div>
+    </fieldset>
+    <fieldset name="portraitBox" style="display:none"><legend>New portraits for existing actors</legend>
+      <p class="notes">Each picture becomes the portrait of the actors whose portrait is still the old token. Tokens aren't changed. Untick any you don't want.</p>
+      <div name="portraitList" style="max-height:300px;overflow:auto"></div>
     </fieldset>
     <fieldset name="wwBox" style="display:none"><legend>Who's Who</legend>
       <div class="form-group"><label name="wwLabel">Add to the Who's Who</label><input type="checkbox" name="addWhosWho" checked></div>
@@ -292,11 +352,30 @@ new Dialog({
         const ww = loaded.enc.whosWho;
         const wn = ww?.npcs?.length ?? 0, wg = ww?.groups?.length ?? 0;
         const jn = loaded.enc.journals?.length ?? 0;
-        $("status").text(`${loaded.enc.name}: ${n} actor${n === 1 ? "" : "s"}: ${(loaded.enc.actors ?? []).map(a => a.name).join(", ")}` + (jn ? ` | ${jn} handout${jn === 1 ? "" : "s"}` : "") + (ww ? ` | Who's Who: ${wn} NPC${wn === 1 ? "" : "s"}${wg ? `, ${wg} group${wg === 1 ? "" : "s"}` : ""}` : ""));
+        $("status").text(`${loaded.enc.name}: ` + (n || !loaded.enc.portraits?.length ? `${n} actor${n === 1 ? "" : "s"}: ${(loaded.enc.actors ?? []).map(a => a.name).join(", ")}` : "") + (jn ? ` | ${jn} handout${jn === 1 ? "" : "s"}` : "") + (ww ? ` | Who's Who: ${wn} NPC${wn === 1 ? "" : "s"}${wg ? `, ${wg} group${wg === 1 ? "" : "s"}` : ""}` : ""));
         $("wwBox").toggle(!!ww);
         if (ww) $("wwLabel").text(`Add ${wn} NPC${wn === 1 ? "" : "s"}${wg ? ` and ${wg} group${wg === 1 ? "" : "s"}` : ""} to the Who's Who`);
         if (!$("folderName").val()) $("folderName").val(loaded.enc.actorFolder || loaded.enc.name);
         if (!artEdited) $("artFolder").val(loaded.enc.artFolder || `${ART_ROOT}/${$("folderName").val()}`);
+        plan = portraitPlan(loaded.enc, loaded.files);
+        $("portraitBox").toggle(plan.length > 0);
+        if (plan.length) {
+          const ready = plan.filter(r => (r.actors.length || r.pages.length) && !r.missing).length;
+          $("status").text($("status").text().replace(/: $/, ": ") + `${n ? " | " : ""}${ready} of ${plan.length} new portraits match actors`);
+          $("portraitList").html(plan.map(r => {
+            const f = loaded.files[r.p.art];
+            const thumb = f ? URL.createObjectURL(f) : "";
+            const ok = (r.actors.length || r.pages.length) && !r.missing;
+            const who = r.missing ? "<i>picture missing from the zip</i>"
+              : r.actors.length ? r.actors.map(a => esc(a.name)).join(", ") + (r.pages.length ? " (and their Who's Who picture)" : "")
+              : r.pages.length ? "Who's Who picture only"
+              : r.changed.length ? `<i>${r.changed.map(a => esc(a.name)).join(", ")}: portrait already changed, skipped</i>` : "<i>no matching actor</i>";
+            return `<label style="display:flex;align-items:center;gap:6px;margin:2px 0">
+              <input type="checkbox" name="pick" value="${r.i}" ${ok ? "checked" : "disabled"} style="flex:0 0 auto">
+              ${thumb ? `<img src="${thumb}" style="width:36px;height:36px;object-fit:cover;border:none;flex:0 0 36px">` : ""}
+              <span><b>${esc(r.p.label ?? r.p.art)}</b><br><span style="font-size:11px">${who}</span></span></label>`;
+          }).join(""));
+        }
         const sc = loaded.enc.scene;
         $("sceneBox").toggle(!!sc);
         if (sc) {
@@ -324,7 +403,8 @@ new Dialog({
           await importEncounter(loaded, {
             folderName, artFolder, parentId: v("parentId").val(), replace: v("replace")[0].checked,
             makeScene: v("makeScene")[0].checked, sceneName: v("sceneName").val().trim(), sceneFolderId: v("sceneFolderId").val(),
-            viewScene: v("viewScene")[0].checked, addWhosWho: v("addWhosWho")[0].checked
+            viewScene: v("viewScene")[0].checked, addWhosWho: v("addWhosWho")[0].checked,
+            portraitPicks: new Set(html.find('[name="pick"]:checked').map((i, el) => Number(el.value)).get())
           });
         } catch (e) {
           console.error(e);
